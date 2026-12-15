@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.vite/
+*.local
+.env
+.env.*
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Syncthing folder marker
+.stfolder/
+
+# offloaded to external object storage (see VITE_SHOWREEL_URL)
+public/other-media/
+
+# hosted outside the repo (see VITE_TWIN_BASE_URL); local copy for development,
+# written by Animate/scripts/export_cd3.py
+public/media/twin/
+/full-cut_6-18-26_web.mp4

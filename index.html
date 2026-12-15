@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>AccuPath Experience</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #14171c;
+        font-family: system-ui, sans-serif;
+        color: #e6e6e6;
+      }
+      #app {
+        position: fixed;
+        inset: 0;
+      }
+      canvas {
+        display: block;
+      }
+
+      /* --- instructions window ------------------------------------------ */
+      #instructions {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: min(92vw, 420px);
+        padding: 14px 18px 16px;
+        background: rgba(20, 23, 28, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+        z-index: 10;
+        font-size: 14px;
+        line-height: 1.5;
+        transition: opacity 0.4s ease;
+      }
+      #instructions.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #instructions h1 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      #instructions ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      #instructions li {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+      }
+      #instructions .hint {
+        margin: 10px 0 0;
+        font-size: 12px;
+        color: #9aa3ad;
+      }
+      .keys {
+        display: inline-block;
+        padding: 1px 7px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      #instructions-close {
+        position: absolute;
+        top: 8px;
+        right: 10px;
+        width: 24px;
+        height: 24px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: #c8ced6;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+      }
+      #instructions-close:hover {
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+      }
+
+      /* --- persistent help button --------------------------------------- */
+      #help-button {
+        position: fixed;
+        bottom: 18px;
+        left: 18px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(20, 23, 28, 0.82);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        color: #e6e6e6;
+        font-size: 22px;
+        font-weight: 600;
+        cursor: pointer;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, transform 0.1s ease;
+      }
+      #help-button:hover {
+        background: rgba(38, 44, 54, 0.92);
+      }
+      #help-button:active {
+        transform: scale(0.94);
+      }
+      #help-button.hidden {
+        display: none;
+      }
+
+      /* --- exit-to-welcome button --------------------------------------- */
+      #exit-button {
+        position: fixed;
+        bottom: 18px;
+        right: 16px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 100, 100, 0.35);
+        background: rgba(20, 23, 28, 0.82);
+        backdrop-filter: blur(6px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        color: rgba(255, 120, 120, 0.9);
+        font-size: 22px;
+        font-weight: 400;
+        cursor: pointer;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s ease, transform 0.1s ease;
+      }
+      #exit-button:hover {
+        background: rgba(80, 20, 20, 0.82);
+        color: #ff8888;
+      }
+      #exit-button:active {
+        transform: scale(0.94);
+      }
+      #exit-button.hidden {
+        display: none;
+      }
+
+      /* --- timeline transport ------------------------------------------- */
+      #transport-group {
+        position: fixed;
+        bottom: 18px;
+        left: 78px;  /* clear the bottom-left help button */
+        right: 74px; /* clear the bottom-right exit button */
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+      }
+      #transport-group.hidden {
+        display: none;
+      }
+      #transport-label {
+        text-align: center;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: rgba(20, 23, 28, 0.82);
+        pointer-events: none;
+        margin: 0;
+      }
+      #transport {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        background: rgba(20, 23, 28, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        backdrop-filter: blur(6px);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      }
+      #tl-play {
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.08);
+        color: #e6e6e6;
+        font-size: 13px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #tl-play:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+      #tl-scrub {
+        position: relative;
+        flex: 1 1 auto;
+        height: 28px; /* generous touch target */
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        touch-action: none; /* let us own the drag gesture */
+      }
+      #tl-scrub::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 5px;
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.16);
+      }
+      #tl-fill {
+        position: absolute;
+        left: 0;
+        width: 0%;
+        height: 5px;
+        border-radius: 3px;
+        background: #4a90d9;
+      }
+      #tl-handle {
+        position: absolute;
+        left: 0%;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transform: translateX(-50%);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+        pointer-events: none;
+      }
+      #tl-time {
+        flex: 0 0 auto;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        color: #c8ced6;
+        min-width: 76px;
+        text-align: right;
+      }
+
+      /* --- touch movement joystick -------------------------------------- */
+      .joystick {
+        position: fixed;
+        width: 120px;
+        height: 120px;
+        margin: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.06);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 5;
+      }
+      .joystick-knob {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.35);
+        transform: translate(-50%, -50%);
+      }
+      /* --- welcome screen ------------------------------------------------ */
+      #welcome-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        /* Column layout so overflow scrolls from the top instead of spilling
+           upward behind the browser chrome (which is unreachable). */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        background: radial-gradient(circle at center, rgba(20, 23, 28, 0.96) 0%, rgba(10, 11, 14, 0.99) 100%);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.6s;
+        overflow-y: auto;
+        /* Respects hardware notch + browser chrome; falls back to 24px. */
+        padding: max(24px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)) 16px;
+        box-sizing: border-box;
+      }
+      #welcome-screen.hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .welcome-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: clamp(20px, 5vw, 40px);
+        max-width: 580px;
+        width: 100%;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: clamp(16px, 3vh, 24px);
+        animation: card-appear 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        /* Auto margins center the card vertically when the viewport has room;
+           when the card is taller than the viewport it starts at the top
+           and the user scrolls down — no content hidden behind chrome. */
+        margin: auto;
+        flex-shrink: 0;
+      }
+      @keyframes card-appear {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .welcome-logo {
+        max-height: 110px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.1));
+      }
+      .welcome-title {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0;
+        background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.01em;
+      }
+      .welcome-description {
+        font-size: 15px;
+        line-height: 1.6;
+        color: #b4bcc6;
+        margin: 0;
+      }
+      .welcome-section {
+        width: 100%;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.01);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 14px;
+        padding: 20px;
+        box-sizing: border-box;
+      }
+      .welcome-section h2 {
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0 0 12px 0;
+        color: #818cf8;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .control-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .control-list li {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #c8ced6;
+        position: relative;
+        padding-left: 14px;
+      }
+      .control-list li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: #4f46e5;
+      }
+      .control-list li strong {
+        color: #ffffff;
+      }
+      .welcome-password-input {
+        width: 100%;
+        max-width: 280px;
+        box-sizing: border-box;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.04);
+        color: #e6e6e6;
+        font-size: 15px;
+        text-align: center;
+      }
+      .welcome-password-input:focus {
+        outline: none;
+        border-color: #4f46e5;
+      }
+      .welcome-password-error {
+        margin: -8px 0 0;
+        font-size: 13px;
+        color: #ff8888;
+      }
+      #password-error.hidden {
+        display: none;
+      }
+      .welcome-start-btn {
+        background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+        border: none;
+        border-radius: 14px;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        padding: 18px 36px;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.25);
+        width: 100%;
+        max-width: 280px;
+        letter-spacing: 0.01em;
+      }
+      .welcome-start-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px rgba(59, 130, 246, 0.35);
+        filter: brightness(1.15);
+      }
+      .welcome-start-btn:active {
+        transform: translateY(1px);
+        box-shadow: 0 4px 10px rgba(59, 130, 246, 0.2);
+      }
+      @media (max-height: 620px) {
+        .welcome-logo { max-height: 70px; }
+        .welcome-title { font-size: 20px; }
+        .welcome-section { padding: 14px; }
+      }
+      #xr-button {
+        display: none !important;
+      }
+      body.started #xr-button {
+        display: block !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="instructions" class="hidden">
+      <button id="instructions-close" aria-label="Hide instructions">×</button>
+      <h1>Move around</h1>
+      <ul>
+        <li><span class="keys">W A S D</span> / arrow keys — move</li>
+        <li><span class="keys">Shift</span> — sprint</li>
+        <li><span class="keys">Click + drag</span> — look around</li>
+        <li><span class="keys">Touch: left side</span> — move · drag right — look</li>
+      </ul>
+      <p class="hint">
+        On a headset? Tap <b>ENTER VR</b> for room-scale. In VR, hold a
+        <b>grip button</b> to grab and pull yourself through the space — use
+        <b>both grips</b> to also turn.
+      </p>
+    </div>
+
+    <button id="help-button" class="hidden" aria-label="Show movement instructions" title="Movement help">?</button>
+    <button id="exit-button" class="hidden" aria-label="Return to welcome screen" title="Exit experience">✕</button>
+
+    <div id="transport-group" class="hidden">
+      <p id="transport-label">Play the AccuPath Experience</p>
+      <div id="transport">
+        <button id="tl-play" aria-label="Play">▶</button>
+        <div id="tl-scrub" role="slider" aria-label="Scrub timeline">
+          <div id="tl-fill"></div>
+          <div id="tl-handle"></div>
+        </div>
+        <span id="tl-time">0:00 / 0:00</span>
+      </div>
+    </div>
+
+    <div id="welcome-screen">
+      <div class="welcome-card">
+        <img src="./textures/posters/AccuPath.png" alt="AccuPath Logo" class="welcome-logo" />
+        <h1 class="welcome-title">Welcome to the AccuPath Experience</h1>
+        
+        <div class="welcome-description">
+          By Crystal Diagnostics and<br>Kent State University's<br>School of Emerging Media and Technology
+        </div>
+
+        <div class="welcome-section">
+          <h2>VR Controls (Meta Quest)</h2>
+          <ul class="control-list">
+            <li><strong>Movement:</strong> Hold the <strong>Grip</strong> button on either controller and drag the air to pull yourself through space.</li>
+            <li><strong>Rotation:</strong> Hold <strong>both Grip</strong> buttons simultaneously and twist/rotate your hands to rotate or reposition the virtual space.</li>
+            <li><strong>Timeline Transport:</strong> Point your right controller and squeeze the <strong>Trigger</strong> on the floating timeline panel located above your left hand to play/pause or scrub through timestamps.</li>
+          </ul>
+        </div>
+
+        <div class="welcome-section">
+          <h2>Desktop & Mobile Controls</h2>
+          <ul class="control-list">
+            <li><strong>Keyboard:</strong> Use <span class="keys">W</span> <span class="keys">A</span> <span class="keys">S</span> <span class="keys">D</span> or arrow keys to walk. Hold <span class="keys">Shift</span> to sprint.</li>
+            <li><strong>Mouse/Touch:</strong> Click and drag to look around. On mobile, use the virtual touch-joystick on the left side to move.</li>
+          </ul>
+        </div>
+
+        <input type="password" id="password-input" class="welcome-password-input" placeholder="Enter password" autocomplete="off" />
+        <p id="password-error" class="welcome-password-error hidden">Incorrect password</p>
+
+        <button id="start-btn" class="welcome-start-btn">Start Experience</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

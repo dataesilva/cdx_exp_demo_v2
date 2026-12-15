@@ -1,0 +1,19 @@
+{
+  "name": "cd3-volumetric",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "AccuPath Experience: a 3D twin of the liquid handler in a three.js showroom, for browsers and Meta Quest 3 (WebXR)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "three": "^0.159.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "vite": "^7.0.0"
+  }
+}

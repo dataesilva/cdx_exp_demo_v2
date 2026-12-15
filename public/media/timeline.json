@@ -1,0 +1,115 @@
+{
+  "duration": 60,
+  "loop": false,
+  "tracks": [
+    {
+      "type": "video",
+      "name": "Depthkit",
+      "clips": [
+        {
+          "src": "./media/video/01_preparation_s1",
+          "format": "depthproj",
+          "start": 29.28,
+          "duration": 33.10,
+          "name": "01_preparation_s1"
+        },
+        {
+          "src": "./media/video/02_sample-transfer_s1",
+          "format": "depthproj",
+          "start": 62.38,
+          "duration": 27.25,
+          "name": "02_sample-transfer_s1"
+        },
+        {
+          "src": "./media/video/02_sample-transfer_s1",
+          "format": "depthproj",
+          "start": 89.63,
+          "duration": 10.02,
+          "name": "02_sample-transfer_s1"
+        },
+        {
+          "src": "./media/video/10_enh-beads_s1",
+          "format": "depthproj",
+          "start": 99.65,
+          "duration": 31.28,
+          "name": "10_enh-beads_s1"
+        },
+        {
+          "src": "./media/video/11_enh-beads_s2",
+          "format": "depthproj",
+          "start": 130.93,
+          "duration": 19.06,
+          "name": "11_enh-beads_s2"
+        },
+        {
+          "src": "./media/video/05_pbs-wash_s1",
+          "format": "depthproj",
+          "start": 149.99,
+          "duration": 31.18,
+          "name": "05_pbs-wash_s1"
+        },
+        {
+          "src": "./media/video/06_pbs-wash_s2-1",
+          "format": "depthproj",
+          "start": 181.17,
+          "duration": 25.13,
+          "name": "06_pbs-wash_s2-1"
+        },
+        {
+          "src": "./media/video/07_pbs-wash_s2-2",
+          "format": "depthproj",
+          "start": 206.3,
+          "duration": 9.18,
+          "name": "07_pbs-wash_s2-2"
+        },
+        {
+          "src": "./media/video/09_pbs-wash_s5",
+          "format": "depthproj",
+          "start": 215.48,
+          "duration": 34.09,
+          "name": "09_pbs-wash_s5"
+        },
+        {
+          "src": "./media/video/12_liquid-crystal_s1",
+          "format": "depthproj",
+          "start": 249.57,
+          "duration": 28.24,
+          "name": "12_liquid-crystal_s1"
+        },
+        {
+          "src": "./media/video/13_liquid-crystal_s3",
+          "format": "depthproj",
+          "start": 277.00,
+          "duration": 40.20,
+          "name": "13_liquid-crystal_s3"
+        },
+        {
+          "src": "./media/video/14_press-slides_s1",
+          "format": "depthproj",
+          "start": 318.19,
+          "duration": 32.01,
+          "name": "14_press-slides_s1"
+        },
+        {
+          "src": "./media/video/15_slides-to-reader_s1",
+          "format": "depthproj",
+          "start": 350.20,
+          "duration": 49.05,
+          "name": "15_slides-to-reader_s1"
+        },
+        {
+          "src": "./media/video/16_slides-to-reader_s2",
+          "format": "depthproj",
+          "start": 399.25,
+          "duration": 11.16,
+          "name": "16_slides-to-reader_s2"
+        }
+      ]
+    },
+    {
+      "type": "audio",
+      "name": "Audio",
+      "clips": []
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+// For a future Syncthing backup of this folder (not connected yet).
+// Keep git history local to each device, as in the Animate repo.
+.git
+// Rebuilt from package-lock.json / by `npm run build`.
+node_modules
+dist
